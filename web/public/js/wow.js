@@ -43,7 +43,7 @@ function hero(y, vh) {
       const out = (o.x - 50) / 50;
       const dx = out * p * vh * (0.25 + 0.6 * d) - mx * 70 * d;
       const dy = y * (0.5 - 0.9 * d) - p * vh * 0.2 * d - my * 30 * d;
-      const s = s0 * (1 + p * 0.5 * d);
+      const s = s0 * (0.84 + 0.24 * d) * (1 + p * 0.5 * d);   // farther cards read smaller
       o.n.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${(o.r * (1 + p)).toFixed(2)}deg) scale(${s.toFixed(4)})`;
       o.n.style.opacity = (1 - clamp((p - 0.35) / 0.5)).toFixed(3);
     }
@@ -54,14 +54,19 @@ function hero(y, vh) {
 const J = $("#journey");
 const texts = [...J.querySelectorAll(".wx-jtext p")], rail = [...J.querySelectorAll(".wx-rail li")];
 const wave = $("#wx-wave"), dev = $(".wx-dev"), tag = $("#wx-tag"), fam = $(".wx-fam"), famNew = $("#wx-fam-new");
-const bigSec = $("#wx-sec"), mem = $("#wx-mem"), memb = $("#wx-memb"), devK = $("#wx-dev-k"), devH = $("#wx-dev-h"), famS = $("#wx-fam-s");
+const mem = $("#wx-mem"), ring = $("#wx-ring"), trail = $("#wx-trail-p"), devK = $("#wx-dev-k"), devH = $("#wx-dev-h"), famS = $("#wx-fam-s");
 const BARS = 44, seed = Array.from({ length: BARS }, (_, i) => 0.35 + 0.65 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.43)));
 const bars = seed.map(() => { const b = document.createElement("i"); wave.append(b); return b; });
 let geo = null;
-function measure() {     // where the label has to travel, from the device's centre to the family card's bar
+function measure() {     // the label's flight: an arc from the device's centre to the family card's day bar
   const S = $(".wx-jstage").getBoundingClientRect(), D = dev.getBoundingClientRect(), F = fam.querySelector(".bar").getBoundingClientRect();
-  geo = { dx: F.left + F.width * 0.38 - (D.left + D.width / 2), dy: F.top + F.height / 2 - (D.top + D.height / 2), w: S.width };
+  const ax = (small() ? D.left + D.width / 2 : D.right - 6) - S.left, ay = (small() ? D.bottom - 6 : D.top + D.height * 0.45) - S.top, bx = F.left + F.width * 0.38 - S.left, by = F.top + F.height / 2 - S.top;
+  const cx = (ax + bx) / 2, cy = Math.min(ay, by) - (small() ? 0 : S.height * 0.42);
+  geo = { ax, ay, bx, by, cx: small() ? ax + (bx - ax) * 0.2 + 60 : cx, cy: small() ? (ay + by) / 2 : cy, w: S.width };
+  trail.setAttribute("d", `M${ax},${ay} Q${geo.cx},${geo.cy} ${bx},${by}`);
+  geo.len = trail.getTotalLength();
 }
+const bez = (t, a, c, b) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
 new ResizeObserver(() => { geo = null; }).observe(document.body);
 let lastStep = -1, lastSec = null;
 function journey(t) {
@@ -86,14 +91,18 @@ function journey(t) {
   wave.style.filter = `blur(${(10 * p2).toFixed(1)}px)`;
   // ten seconds in memory, counted down while it is named, then overwritten
   const sec = Math.ceil(10 * (1 - p2));
-  if (sec !== lastSec) { lastSec = sec; bigSec.textContent = String(sec); mem.textContent = `${sec} s`; }
-  memb.style.transform = `scaleX(${(1 - p2).toFixed(3)})`;
+  if (sec !== lastSec) { lastSec = sec; mem.textContent = String(sec); }
+  ring.style.strokeDashoffset = (ease(p2)).toFixed(4);                  // the ring drains as the ten seconds run out
+  ring.style.opacity = p2 > 0.995 ? "0" : "1";
   devK.textContent = step === 0 ? "Listening" : step === 1 ? "Naming it here" : "Sent a label";
   devH.textContent = step === 0 ? "Hearing a sound" : step === 1 ? (p2 < 0.55 ? "Sounds like cooking" : "The sound is gone") : "Only “Cooking” left";
   // the label: born in the device at the end of step two, then carried to the family's day bar
   const born = clamp((p2 - 0.7) / 0.3), go = inOut(p3), land = clamp((p3 - 0.82) / 0.18);
   tag.style.opacity = (born * (1 - land)).toFixed(3);
-  tag.style.transform = `translate3d(${(geo.dx * go).toFixed(1)}px, ${(geo.dy * go).toFixed(1)}px, 0) scale(${(0.86 + 0.14 * ease(born) - 0.2 * land).toFixed(3)})`;
+  const tx2 = bez(go, geo.ax, geo.cx, geo.bx) - geo.ax, ty2 = bez(go, geo.ay, geo.cy, geo.by) - geo.ay;
+  tag.style.transform = `translate3d(${tx2.toFixed(1)}px, ${ty2.toFixed(1)}px, 0) scale(${(0.86 + 0.14 * ease(born) - 0.2 * land).toFixed(3)})`;
+  trail.style.strokeDasharray = `${(geo.len * go).toFixed(1)} ${geo.len.toFixed(1)}`;   // the path it took stays drawn
+  trail.style.opacity = (0.55 * clamp(p3 * 4)).toFixed(3);
   famNew.style.transform = `scaleX(${ease(land).toFixed(3)})`;
   const sent = land > 0.6;
   if (famS.dataset.s !== String(sent)) { famS.dataset.s = String(sent); famS.textContent = sent ? "Cooking around 8:05 AM." : "Listening since 6:00 AM."; }
@@ -107,11 +116,14 @@ let finVisible = false;
 new IntersectionObserver((es) => es.forEach((x) => (finVisible = x.isIntersecting)), { threshold: 0.1 }).observe(fin);
 
 // ---------- one loop
+let lastY = scrollY, dir = 0;
 function loop(t) {
   const y = scrollY, vh = innerHeight;
   if (!RM) hero(y, vh);
   if (jVisible) journey(t);
+  if (Math.abs(y - lastY) > 6) { dir = y > lastY ? 1 : -1; lastY = y; }   // the dock steps aside while reading down, returns on the way up
   dock.classList.toggle("on", y > vh * 0.9 && !finVisible);
+  dock.classList.toggle("away", dir === 1 && y > vh * 1.4);
   requestAnimationFrame(loop);
 }
 if (RM) journey(0);

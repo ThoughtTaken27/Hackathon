@@ -53,10 +53,15 @@
 .wx-dev-scr .k { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .wx-dev-scr .k i { width: 8px; height: 8px; border-radius: 99px; background: var(--ok); }
 .wx-dev-scr .h { font-size: 23px; line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); min-height: 2.3em; }
-.wx-dev-scr .mem { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); margin-top: 8px; }
-.wx-dev-scr .mem b { font-size: 17px; color: var(--ink); font-weight: 600; }
-.wx-dev-scr .memb { height: 6px; border-radius: 3px; background: oklch(21.6% 0.006 56 / 0.08); overflow: hidden; }
-.wx-dev-scr .memb i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--ink); transform-origin: 0 50%; }
+.wx-dev-scr .ring { position: relative; width: 148px; height: 148px; margin: 10px auto 0; }
+.wx-dev-scr .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.wx-dev-scr .ring circle { fill: none; stroke-width: 5; stroke: oklch(21.6% 0.006 56 / 0.08); }
+.wx-dev-scr .ring circle + circle { stroke: var(--act-cooking); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.wx-dev-scr .ring p { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; margin: 0; }
+.wx-dev-scr .ring b { font-size: 48px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); }
+.wx-dev-scr .ring span { margin-top: 4px; font-size: 11.5px; line-height: 1.25; color: var(--muted); max-width: 9em; }
+.wx-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.wx-trail path { fill: none; stroke: var(--act-cooking); stroke-width: 2; stroke-linecap: round; opacity: 0.55; stroke-dasharray: 0 1; }
 .wx-tag { position: absolute; left: 50%; top: 50%; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px 0 10px; margin: -24px 0 0 -84px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px oklch(21.6% 0.006 56 / 0.06), 0 16px 36px -14px oklch(21.6% 0.006 56 / 0.35); font-size: 15px; white-space: nowrap; opacity: 0; will-change: transform, opacity; z-index: 2; }
 .wx-tag b { font-weight: 600; color: var(--ink); }
 .wx-tag small { font-size: 13px; color: var(--muted); }
@@ -80,13 +85,13 @@
 .wx-skies { z-index: 0; border-radius: inherit; }
 .wx-skies i { background-size: cover; background-position: 50% 40%; transition: opacity 0.6s linear; }
 .wx-skies i + i { opacity: 0; }
-.wx-clock { position: absolute; left: 3.5%; top: -0.12em; z-index: 0; margin: 0; font-family: var(--serif); font-style: italic; font-size: min(17vw, 30vh); line-height: 1; letter-spacing: -0.04em; color: oklch(100% 0 0 / 0.72); pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wx-clock { position: absolute; left: 3.5%; top: 0.02em; z-index: 0; margin: 0; font-family: var(--serif); font-style: italic; font-size: min(10vw, 12.5vh); line-height: 1; letter-spacing: -0.04em; color: oklch(100% 0 0 / 0.72); pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wx-daypin .stage-in { position: relative; z-index: 1; }
 .wx-daypin .stage-caps { position: relative; z-index: 1; }
 .wx-daypin .stage-bar { margin-top: 18px; }
 
 /* ---------- the numbers arrive as a sheet sliding over the pinned day */
-.wx-sheet { position: relative; z-index: 3; margin-top: -14vh; background: var(--canvas); border-radius: 44px 44px 0 0; box-shadow: 0 -30px 60px -34px oklch(21.6% 0.006 56 / 0.22); padding-top: clamp(80px, 10vw, 128px) !important; }
+.wx-sheet { position: relative; z-index: 3; margin-top: -14vh; background: var(--canvas); border-radius: 44px 44px 0 0; box-shadow: 0 -30px 60px -34px oklch(21.6% 0.006 56 / 0.22); padding-top: clamp(64px, 7vw, 96px) !important; }
 
 /* ---------- floating set-up dock (functional chrome, so glass is fine) */
 .wx-dock {
@@ -97,6 +102,7 @@
   transform: translate(-50%, 160%); opacity: 0; transition: transform 0.55s var(--wx-drawer), opacity 0.3s var(--wx-out), background-color 0.16s;
 }
 .wx-dock.on { transform: translate(-50%, 0); opacity: 1; }
+.wx-dock.on.away { transform: translate(-50%, 160%); opacity: 0; }
 .wx-dock:active { transform: translate(-50%, 0) scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .wx-dock:hover { background: oklch(28% 0.008 56 / 0.92); } }
 
@@ -120,16 +126,16 @@
   .wx-wave { left: 15%; width: 70%; top: 8%; height: 80px; margin-top: 0; }
   .wx-dev { width: 150px; height: 268px; margin: -134px 0 0 -75px; border-radius: 32px; padding: 7px; }
   .wx-dev-scr { border-radius: 25px; padding: 18px 14px; gap: 8px; }
-  .wx-dev-scr .h { font-size: 16px; }
-  .wx-dev-scr .mem { margin-top: 2px; font-size: 11.5px; } .wx-dev-scr .mem b { font-size: 14px; }
+  .wx-dev-scr .h { font-size: 16px; min-height: 0; }
+  .wx-dev-scr .ring { width: 92px; height: 92px; margin-top: 0; }
+  .wx-dev-scr .ring b { font-size: 30px; } .wx-dev-scr .ring span { font-size: 9.5px; }
   .wx-fam { right: auto; left: 50%; top: auto; bottom: 0; width: min(300px, 86vw); transform: translateX(-50%); padding: 14px 16px; }
   .wx-fam .bar { height: 28px; margin: 10px 0 8px; }
   .wx-rail { display: none; }
-  .wx-big { font-size: 60vw; }
   .wx-daywrap { height: 260vh; }
   .wx-daypin { padding-top: 72px; }
   .wx-daypin .lx-stage { height: min(60vh, 520px); }
-  .wx-clock { font-size: 30vw; }
+  .wx-clock { font-size: 16vw; }
   .wx-sheet { border-radius: 28px 28px 0 0; margin-top: -8vh; }
   .wx-dock { height: 48px; font-size: 15px; }
 }
