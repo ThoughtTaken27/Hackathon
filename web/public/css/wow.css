@@ -1,0 +1,147 @@
+/* Kettle landing, Dec 3 "wow" pass on top of the previous design (which Parth preferred). Patterns learned from
+   Awwwards winners (Grail: edge-to-edge display type, product cards floating in depth, pinned chapters with a giant
+   numeral, sheets sliding over; every winner checked runs Lenis smooth scroll) and Apple (two-tone statements).
+   Everything moves with transform/opacity/filter only; reduced motion gets the end states. Classes: wx-. */
+
+:root { --wx-out: cubic-bezier(0.22, 1, 0.36, 1); --wx-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
+
+/* ---------- hero: a valley in depth, the headline across it */
+.lx-hero { padding-top: calc(64px + clamp(56px, 11vh, 132px)); isolation: isolate; }
+.wx-scene { position: absolute; inset: 0 0 auto; height: calc(max(100svh, 760px) + 260px); overflow: hidden; z-index: -1; pointer-events: none; }
+.wx-l { position: absolute; inset: -4% -6% -2%; background-position: 50% 100%; background-size: cover; background-repeat: no-repeat; transform-origin: 50% 38%; will-change: transform; }
+.wx-l[data-d="0"] { inset: 0; background-position: 50% 30%; }
+.wx-fade { position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(to bottom, oklch(98.5% 0.001 106.4 / 0), oklch(98.5% 0.001 106.4 / 0.86) 62%, oklch(98.5% 0.001 106.4)); }
+.wx-card {
+  position: absolute; left: var(--x); top: var(--y); display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 16px 9px 9px; border-radius: 18px; background: oklch(100% 0 0 / 0.84);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: 0 0 0 1px oklch(21.6% 0.006 56 / 0.06), 0 12px 32px -14px oklch(30% 0.03 160 / 0.35);
+  transform: rotate(var(--r)); will-change: transform; white-space: nowrap;
+  animation: wx-card-in 1s var(--wx-out) both; animation-delay: calc(500ms + var(--i, 0) * 90ms);
+}
+.wx-card img { width: 34px; height: 34px; padding: 4px; border-radius: 10px; background: oklch(96.5% 0.004 90); }
+.wx-card span { display: grid; gap: 1px; }
+.wx-card b { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); line-height: 1.2; }
+.wx-card small { font-size: 12.5px; color: var(--muted); line-height: 1.2; }
+.wx-card.wide { padding-left: 14px; }
+.wx-card .dot { width: 10px; height: 10px; border-radius: 99px; background: var(--ok); box-shadow: 0 0 0 4px oklch(51.1% 0.110 158.4 / 0.14); }
+@keyframes wx-card-in { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
+
+/* the headline runs edge to edge */
+.lx-hero-in { max-width: 1440px; padding-inline: clamp(16px, 3vw, 40px); }
+.lx-hero .lx-h1 { font-size: clamp(50px, 8.6vw, 156px); line-height: 0.9; letter-spacing: -0.058em; font-weight: 500; text-wrap: balance; }
+.lx-hero .lx-h1 em { display: block; margin-top: 0.06em; font-size: 1.04em; letter-spacing: -0.03em; }
+.lx-hero .lx-lede { margin-top: 32px; font-size: clamp(18px, 1.1vw + 10px, 22px); }
+.lx-pill, .lx-pill.lg { box-shadow: 0 1px 2px oklch(21.6% 0.006 56 / 0.12), 0 10px 24px -14px oklch(21.6% 0.006 56 / 0.35) !important; }
+
+/* ---------- privacy chapter: pinned, scroll moves one sound through the room */
+.wx-journey { position: relative; height: 340vh; margin: 8px 0 72px; }
+.wx-jpin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-rows: auto 1fr; align-items: center; padding: 104px 0 32px; overflow: hidden; }
+.wx-jtext { position: relative; height: 2.6em; max-width: 980px; width: 100%; margin: 0 auto; font-size: clamp(24px, 1.2rem + 1.8vw, 46px); line-height: 1.12; letter-spacing: -0.032em; font-weight: 500; text-align: center; }
+.wx-jtext p { position: absolute; inset: 0; margin: 0; color: oklch(52.5% 0.011 62.4 / 0.75); text-wrap: balance; opacity: 0; filter: blur(8px); transform: translateY(14px); transition: opacity 0.5s var(--wx-out), filter 0.5s var(--wx-out), transform 0.6s var(--wx-out); }
+.wx-jtext p b { color: var(--ink); font-weight: 500; }
+.wx-jtext p.on { opacity: 1; filter: none; transform: none; }
+.wx-jtext p.past { transform: translateY(-14px); }
+.wx-jstage { position: relative; width: min(1120px, 92vw); height: min(58vh, 540px); margin: 0 auto; }
+.wx-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); display: flex; align-items: baseline; font-family: var(--serif); font-style: italic; font-size: min(48vh, 36vw); line-height: 0.8; letter-spacing: -0.04em; color: oklch(21.6% 0.006 56 / 0.1); pointer-events: none; white-space: nowrap; }
+.wx-big i { font-size: 0.42em; margin-left: 0.04em; }
+.wx-wave { position: absolute; left: 0; top: 50%; width: 30%; height: 150px; margin-top: -75px; display: flex; align-items: center; justify-content: space-between; will-change: transform, opacity, filter; }
+.wx-wave i { width: 4px; border-radius: 2px; background: var(--ink); height: 20%; transform-origin: 50% 50%; }
+.wx-dev { position: absolute; left: 50%; top: 50%; width: 236px; height: 420px; margin: -210px 0 0 -118px; padding: 10px; border-radius: 44px; background: #1d1d20; box-shadow: 0 0 0 1px oklch(0% 0 0 / 0.1), 0 40px 70px -40px oklch(21.6% 0.006 56 / 0.55); }
+.wx-dev-scr { height: 100%; border-radius: 34px; background: var(--canvas); padding: 30px 22px; display: grid; align-content: center; gap: 14px; overflow: hidden; }
+.wx-dev-scr p { margin: 0; }
+.wx-dev-scr .k { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.wx-dev-scr .k i { width: 8px; height: 8px; border-radius: 99px; background: var(--ok); }
+.wx-dev-scr .h { font-size: 23px; line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); min-height: 2.3em; }
+.wx-dev-scr .mem { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.wx-dev-scr .mem b { font-size: 17px; color: var(--ink); font-weight: 600; }
+.wx-dev-scr .memb { height: 6px; border-radius: 3px; background: oklch(21.6% 0.006 56 / 0.08); overflow: hidden; }
+.wx-dev-scr .memb i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--ink); transform-origin: 0 50%; }
+.wx-tag { position: absolute; left: 50%; top: 50%; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px 0 10px; margin: -24px 0 0 -84px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px oklch(21.6% 0.006 56 / 0.06), 0 16px 36px -14px oklch(21.6% 0.006 56 / 0.35); font-size: 15px; white-space: nowrap; opacity: 0; will-change: transform, opacity; z-index: 2; }
+.wx-tag b { font-weight: 600; color: var(--ink); }
+.wx-tag small { font-size: 13px; color: var(--muted); }
+.wx-fam { position: absolute; right: 0; top: 50%; width: 270px; transform: translateY(-50%); padding: 20px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px oklch(21.6% 0.006 56 / 0.06), 0 24px 50px -28px oklch(21.6% 0.006 56 / 0.3); }
+.wx-fam p { margin: 0; }
+.wx-fam .t { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.wx-fam .t em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--muted); }
+.wx-fam .bar { position: relative; height: 36px; margin: 14px 0 12px; border-radius: 12px; background: oklch(21.6% 0.006 56 / 0.05); }
+.wx-fam .bar i { position: absolute; top: 4px; bottom: 4px; border-radius: 8px; }
+.wx-fam #wx-fam-new { transform-origin: 0 50%; transform: scaleX(0); }
+.wx-fam .s { font-size: 14px; color: var(--text); min-height: 1.4em; }
+.wx-rail { position: absolute; left: clamp(16px, 4vw, 56px); top: 50%; transform: translateY(-50%); display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wx-rail li { width: 8px; height: 8px; border-radius: 99px; background: oklch(21.6% 0.006 56 / 0.14); transition: background-color 0.3s, transform 0.3s var(--wx-out); }
+.wx-rail li.on { background: var(--ink); transform: scale(1.25); }
+
+/* ---------- sample day: pinned; scroll is the clock */
+.wx-daywrap { position: relative; height: 320vh; }
+.wx-daypin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 80px 0 16px; }
+.wx-daypin .lx-stage { position: relative; overflow: hidden; height: min(66vh, 640px); margin: 0; }
+.wx-skies, .wx-skies i { position: absolute; inset: 0; }
+.wx-skies { z-index: 0; border-radius: inherit; }
+.wx-skies i { background-size: cover; background-position: 50% 40%; transition: opacity 0.6s linear; }
+.wx-skies i + i { opacity: 0; }
+.wx-clock { position: absolute; left: 3.5%; top: -0.12em; z-index: 0; margin: 0; font-family: var(--serif); font-style: italic; font-size: min(17vw, 30vh); line-height: 1; letter-spacing: -0.04em; color: oklch(100% 0 0 / 0.72); pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wx-daypin .stage-in { position: relative; z-index: 1; }
+.wx-daypin .stage-caps { position: relative; z-index: 1; }
+.wx-daypin .stage-bar { margin-top: 18px; }
+
+/* ---------- the numbers arrive as a sheet sliding over the pinned day */
+.wx-sheet { position: relative; z-index: 3; margin-top: -14vh; background: var(--canvas); border-radius: 44px 44px 0 0; box-shadow: 0 -30px 60px -34px oklch(21.6% 0.006 56 / 0.22); padding-top: clamp(80px, 10vw, 128px) !important; }
+
+/* ---------- floating set-up dock (functional chrome, so glass is fine) */
+.wx-dock {
+  position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 60; display: inline-flex; align-items: center; gap: 10px;
+  height: 52px; padding: 0 22px 0 18px; border-radius: 999px; white-space: nowrap; color: #fff !important; text-decoration: none; font: 600 15.5px/1 var(--font); letter-spacing: -0.005em;
+  background: oklch(21.6% 0.006 56 / 0.86); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.08) inset, 0 14px 34px -14px oklch(0% 0 0 / 0.45);
+  transform: translate(-50%, 160%); opacity: 0; transition: transform 0.55s var(--wx-drawer), opacity 0.3s var(--wx-out), background-color 0.16s;
+}
+.wx-dock.on { transform: translate(-50%, 0); opacity: 1; }
+.wx-dock:active { transform: translate(-50%, 0) scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .wx-dock:hover { background: oklch(28% 0.008 56 / 0.92); } }
+
+/* the laptop screen is a fixed 1280px canvas: keep its desktop layout even on a narrow page */
+.k-mini .k-controls { display: flex !important; flex-wrap: nowrap; gap: 12px; }
+.k-mini .k-controls .kbtn { width: auto !important; flex: none; }
+
+/* ---------- narrow */
+@media (max-width: 760px) {
+  .lx-hero { padding-top: 168px; }
+  .wx-card { display: none; }
+  .wx-card.hi { display: inline-flex; }
+  .wx-card.hi[data-d="0.25"] { left: 4%; top: 8.5%; }
+  .wx-card.hi[data-d="0.3"] { left: 50%; top: 11%; }
+  .wx-jtext p { inset: 0 20px; }
+  .lx-hero .lx-h1 { font-size: clamp(44px, 12.4vw, 72px); line-height: 0.94; }
+  .wx-journey { height: 300vh; }
+  .wx-jpin { padding-top: 88px; }
+  .wx-jtext { height: 3.5em; padding-inline: 20px; font-size: 24px; }
+  .wx-jstage { height: 62vh; }
+  .wx-wave { left: 15%; width: 70%; top: 8%; height: 80px; margin-top: 0; }
+  .wx-dev { width: 150px; height: 268px; margin: -134px 0 0 -75px; border-radius: 32px; padding: 7px; }
+  .wx-dev-scr { border-radius: 25px; padding: 18px 14px; gap: 8px; }
+  .wx-dev-scr .h { font-size: 16px; }
+  .wx-dev-scr .mem { margin-top: 2px; font-size: 11.5px; } .wx-dev-scr .mem b { font-size: 14px; }
+  .wx-fam { right: auto; left: 50%; top: auto; bottom: 0; width: min(300px, 86vw); transform: translateX(-50%); padding: 14px 16px; }
+  .wx-fam .bar { height: 28px; margin: 10px 0 8px; }
+  .wx-rail { display: none; }
+  .wx-big { font-size: 60vw; }
+  .wx-daywrap { height: 260vh; }
+  .wx-daypin { padding-top: 72px; }
+  .wx-daypin .lx-stage { height: min(60vh, 520px); }
+  .wx-clock { font-size: 30vw; }
+  .wx-sheet { border-radius: 28px 28px 0 0; margin-top: -8vh; }
+  .wx-dock { height: 48px; font-size: 15px; }
+}
+
+/* ---------- reduced motion: end states, nothing travels */
+@media (prefers-reduced-motion: reduce) {
+  .wx-card { animation: none; }
+  .wx-journey { height: auto; }
+  .wx-jpin { position: relative; height: auto; padding: 48px 0; }
+  .wx-jtext { height: auto; display: grid; gap: 12px; }
+  .wx-jtext p { position: static; opacity: 1; filter: none; transform: none; transition: none; }
+  .wx-tag { opacity: 1; transform: translate(0, 0); }
+  .wx-wave { opacity: 0.3; }
+  .wx-dock { transition: opacity 0.2s linear; }
+}

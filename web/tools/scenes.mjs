@@ -60,3 +60,34 @@ for (const [k, v] of Object.entries(S)) {
   writeFileSync(new URL(`scene-${k}.svg`, out), svg);
   console.log(`scene-${k}.svg ${(svg.length / 1024).toFixed(0)} KB`);
 }
+
+// Depth layers for the landing hero (Dec 3): the same "home" scene split into a sky and one transparent SVG per ridge,
+// so the page can move each ridge at its own depth (scroll dolly + pointer parallax). Same seed, same shapes.
+function layered({ seed, w = 2400, h = 1400, sky, far, near, fog, sun = null, layers = 6, base = 0.42, spread = 0.5, amp = 0.2, grain = 0.06 }) {
+  const r = rng(seed), N = 220, files = {};
+  const head = (defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice"><defs>${defs}</defs>${body}</svg>`;
+  let sd = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${sky.map((c, i) => `<stop offset="${(i / (sky.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+  let sb = `<rect width="${w}" height="${h}" fill="url(#sky)"/>`;
+  if (sun) { sd += `<radialGradient id="sun" cx="${sun.x}" cy="${sun.y}" r="${sun.r}"><stop offset="0" stop-color="${sun.c}" stop-opacity=".85"/><stop offset=".35" stop-color="${sun.c}" stop-opacity=".28"/><stop offset="1" stop-color="${sun.c}" stop-opacity="0"/></radialGradient>`; sb += `<rect width="${w}" height="${h}" fill="url(#sun)"/>`; }
+  files.sky = head(sd, sb);
+  for (let L = 0; L < layers; L++) {
+    const t = L / (layers - 1), n = noise1d(r, N);
+    const y0 = h * (base + spread * t), a = h * amp * (1.1 + 0.9 * t);
+    const pts = n.map((v, i) => `${((i / (N - 1)) * (w + 40) - 20).toFixed(1)},${(y0 - v * a).toFixed(1)}`);
+    const top = mix(far, near, t), bot = mix(far, near, Math.min(1, t + 0.18));
+    let d = `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient>`;
+    const blur = (1 - t) * 5;
+    if (blur > 0.5) d += `<filter id="b" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="${blur.toFixed(1)}"/></filter>`;
+    let b = `<path d="M-20,${h + 400} L${pts.join(" L")} L${w + 20},${h + 400} Z" fill="url(#g)"${blur > 0.5 ? ` filter="url(#b)"` : ""}/>`;
+    if (L > 0) {                                   // the haze in front of the ridge behind settles on this one
+      d += `<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fog}" stop-opacity="0"/><stop offset=".6" stop-color="${fog}" stop-opacity="${(0.5 - 0.35 * t).toFixed(2)}"/><stop offset="1" stop-color="${fog}" stop-opacity="0"/></linearGradient>`;
+      b = `<rect x="0" y="${(y0 - a * 1.2).toFixed(0)}" width="${w}" height="${(h * 0.28).toFixed(0)}" fill="url(#f)"/>` + b;
+    }
+    files[`l${L}`] = head(d, b);
+  }
+  return files;
+}
+for (const [name, svg] of Object.entries(layered(S.home))) {
+  writeFileSync(new URL(`scene-home-${name}.svg`, out), svg);
+  console.log(`scene-home-${name}.svg ${(svg.length / 1024).toFixed(0)} KB`);
+}

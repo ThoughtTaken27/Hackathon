@@ -149,7 +149,6 @@ F.append(el("div", { class: "f-mini fam" },
 const fRo = readout($("#f-ro"));
 const kBar = dayBar($("#k-bar"), { big: true }), fBar = dayBar($("#f-bar"), { onSelect: (b) => fRo(b) }), fLegend = legend($("#f-bar"));
 fRo.bind(fBar);
-let stage = null, stageOn = false;
 function stageFrame(t) {
   setText($("#k-chip"), t.chip || "Waiting for the first sound…");
   setText($("#f-sum"), t.summary || "Nothing heard yet today.");
@@ -158,17 +157,35 @@ function stageFrame(t) {
   kBar.render(t); fBar.render(t); fLegend(t); rulesList($("#f-rules"), t.rules);
   if (!fBar.selected()) fRo(null, t.blocks.length > 0);
 }
+// Dec 3: the sample day is pinned and scroll moves the clock. Each day is played once, instantly, into frames; the scroll
+// position picks the frame, so scrolling back rewinds the day. The sky behind follows the frame's real clock hour.
+const frameCache = {};
+const framesFor = (sid) => frameCache[sid] || (frameCache[sid] = new Promise((res) => {
+  const out = []; play(sid, (t) => { out.push(t); if (t.sample.i === t.sample.n) res(out); }, { seconds: 0, names: NAMES });
+}));
+const dayWrap = $("#daywrap"), skies = [...document.querySelectorAll(".wx-skies i")], bigClock = $("#wx-clock");
+let stageFrames = null, stageIdx = -1;
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+function dayProgress() { const span = dayWrap.offsetHeight - innerHeight; return span > 0 ? clamp01(-dayWrap.getBoundingClientRect().top / span) : 0; }
+function renderDay(force) {
+  if (!stageFrames) return;
+  const i = Math.min(stageFrames.length - 1, Math.floor(dayProgress() * stageFrames.length));
+  if (i === stageIdx && !force) return;
+  stageIdx = i; const t = stageFrames[i];
+  stageFrame(t);
+  bigClock.textContent = t.now_text.replace(/ (AM|PM)$/, "");
+  const m = /(\d+):(\d+) (AM|PM)/.exec(t.now_text); let h = m ? (+m[1] % 12) + (m[3] === "PM" ? 12 : 0) + m[2] / 60 : 8;
+  skies[1].style.opacity = clamp01((h - 8.5) / 2).toFixed(3);          // morning light gives way to day after 8:30
+  skies[2].style.opacity = clamp01((h - 17) / 2).toFixed(3);           // and to dusk after 5 PM
+}
 async function startStage(sid) {
-  if (stage) stage.stop();
   document.querySelectorAll(".lx-seg [data-sid]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sid === sid)));
   moveInd();
-  stage = await play(sid, stageFrame, { seconds: RM ? 0.5 : 18, loop: true, names: NAMES });
+  stageFrames = await framesFor(sid); stageIdx = -1; renderDay(true);
 }
 document.querySelectorAll(".lx-seg [data-sid]").forEach((b) => b.addEventListener("click", () => { startStage(b.dataset.sid); requestAnimationFrame(centerSeg); }));
-new IntersectionObserver((es) => es.forEach((x) => {
-  if (x.isIntersecting && !stageOn) { stageOn = true; startStage("nobreakfast"); }
-  if (!x.isIntersecting && stageOn) { stageOn = false; stage && stage.stop(); }
-}), { threshold: 0.2 }).observe($("#stage"));
+requestAnimationFrame(() => startStage("nobreakfast"));   // after the switch's pill (defined below) exists
+onScrollFrame(() => renderDay(false));
 function fit() {
   document.querySelectorAll(".dev").forEach((d) => {
     const g = d.querySelector(".glass"), c = d.querySelector(".canvas"), s = g.clientWidth / +d.dataset.w;
@@ -209,7 +226,7 @@ const fin = $("#fin-h"); words(fin);
 new IntersectionObserver((es, o) => es.forEach((x) => { if (x.isIntersecting) { fin.classList.add("words-in"); o.disconnect(); } }), { threshold: 0.6 }).observe(fin);
 
 // hero: the sky drifts slower than the page, the copy lifts away, the live panel tilts up to meet you
-const heroBg = $(".lx-hero-bg"), heroIn = $(".lx-hero-in"), panelWrap = $(".lx-panel-wrap");
+const heroIn = $(".lx-hero-in"), panelWrap = $(".lx-panel-wrap");   // the scene's depth layers move in wow.js
 const stageIn = $(".stage-in"), finalSec = $(".lx-final");
 const whyBlock = $(".lx-why-text .lx-scrub"), why = scrub(whyBlock);
 // Speed: a scroll frame does no layout reads. Element tops come from offsetTop (which ignores the transforms we set), are
@@ -225,8 +242,6 @@ onScrollFrame(() => {
   if (RM) return;
   const y = scrollY;
   if (y < 1400) {
-    heroBg.style.transform = `translate3d(0, ${(y * 0.38).toFixed(1)}px, 0)`;
-    heroBg.style.opacity = (1 - Math.min(1, Math.max(0, (y - 380) / 520))).toFixed(3);   // the sky is gone before it can drift under the next section
     const f = Math.min(1, y / 520);
     heroIn.style.opacity = (1 - f).toFixed(3);
     heroIn.style.transform = `translate3d(0, ${(-y * 0.12).toFixed(1)}px, 0)`;
@@ -234,9 +249,6 @@ onScrollFrame(() => {
     panelWrap.style.transform = `perspective(1800px) rotateX(${((1 - p) * 14).toFixed(2)}deg) scale(${(0.94 + p * 0.06).toFixed(4)})`;
   }
   why(prog(tops.why, 0.88, 0.32));
-  const ps = prog(tops.stage, 1.05, 0.35);
-  const st = `perspective(2000px) rotateX(${((1 - ps) * 9).toFixed(2)}deg) translate3d(0, ${((1 - ps) * 40).toFixed(1)}px, 0)`;
-  if (st !== lastStage) { stageIn.style.transform = st; lastStage = st; }   // settled once it's flat; no writes while it sits there
 });
 
 // nav: the section you're reading lights up
